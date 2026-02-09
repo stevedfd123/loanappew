@@ -44,7 +44,7 @@
     }
     input:focus { border-color: #1565C0; }
 
-    /* Green Button (Default for .btn-main) */
+    /* Green Button (Default) */
     .btn-main {
       width: 100%; padding: 16px; background: #4CAF50; color: white;
       border: none; border-radius: 12px; font-size: 16px; font-weight: bold;
@@ -107,10 +107,18 @@
       border-radius: 10px; display: flex; align-items: center; justify-content: center;
       font-weight: bold;
     }
+    
+    /* REPAY BUTTON (Pink/Red) */
     .btn-list-repay {
       background: #FFEBEE; color: #D32F2F; border: none;
       padding: 8px 20px; border-radius: 20px; font-weight: bold; cursor: pointer;
     }
+    /* REPAID BADGE (Green) */
+    .badge-repaid {
+      background: #E8F5E9; color: #2E7D32; border: none;
+      padding: 8px 20px; border-radius: 20px; font-weight: bold; display: inline-block;
+    }
+
     .loan-row { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 8px; }
     .lr-k { color: #666; }
     .lr-v { font-weight: 600; color: #333; }
@@ -156,13 +164,6 @@
     }
     .notice-box h4 { font-size: 14px; margin-bottom: 8px; color: #1565C0; }
     .notice-box ul { padding-left: 20px; font-size: 13px; color: #444; line-height: 1.5; }
-
-    /* --- SUCCESS SCREEN --- */
-    .success-wrapper {
-      height: 60vh; display: flex; flex-direction: column;
-      align-items: center; justify-content: center; text-align: center;
-    }
-    .checkmark { font-size: 80px; color: #4CAF50; margin-bottom: 20px; }
 
     /* --- BOTTOM NAV --- */
     .bottom-nav {
@@ -256,13 +257,13 @@
         <h1>My Account</h1>
         <div class="acc-header">
           <div class="label">Total amount Due</div>
-          <div class="val">₹<span id="total-due-text">63,520</span></div>
+          <div class="val">₹<span id="total-due-text">35,250</span></div>
         </div>
 
         <div class="loan-list-item">
           <div class="loan-head">
             <div class="loan-brand"><div class="logo-circle">C</div> Candy Park</div>
-            <button class="btn-list-repay" id="btn-candy" onclick="repayCandy()">Repay</button>
+            <span class="badge-repaid">Repaid</span>
           </div>
           <div class="loan-row"><span class="lr-k">Repayment Amount</span><span class="lr-v">₹28,270</span></div>
           <div class="loan-row"><span class="lr-k">Order Number</span><span class="lr-v">9962171910</span></div>
@@ -272,7 +273,7 @@
         <div class="loan-list-item">
           <div class="loan-head">
             <div class="loan-brand"><div class="logo-circle">C</div> Cash Bay</div>
-            <button class="btn-list-repay" onclick="showScreen('screen-pending')">Repay</button>
+            <button class="btn-list-repay" onclick="openCashBayRepayment()">Repay</button>
           </div>
           <div class="loan-row"><span class="lr-k">Repayment Amount</span><span class="lr-v">₹35,250</span></div>
           <div class="loan-row"><span class="lr-k">Order Number</span><span class="lr-v">9962171910</span></div>
@@ -290,14 +291,14 @@
         </div>
 
         <div class="detail-card">
-          <div class="dt-row"><span class="dt-k">Total Repayment Amount</span><span class="dt-v red-text">₹35,250</span></div>
-          <div class="dt-row"><span class="dt-k">Due Date</span><span class="dt-v">2026.02.04</span></div>
-          <div class="dt-row"><span class="dt-k">Loan Amount</span><span class="dt-v">₹31,600</span></div>
-          <div class="dt-row"><span class="dt-k">Late Fee</span><span class="dt-v red-text">₹3,650</span></div>
-          <div class="dt-row"><span class="dt-k">Tenure</span><span class="dt-v">6 days</span></div>
-          <div class="dt-row"><span class="dt-k">Application Date</span><span class="dt-v">2026-01-29</span></div>
-          <div class="dt-row"><span class="dt-k">Name</span><span class="dt-v">D Jebyin Jaison</span></div>
-          <div class="dt-row"><span class="dt-k">Overdue Days</span><span class="dt-v red-text">4 days</span></div>
+          <div class="dt-row"><span class="dt-k">Total Repayment Amount</span><span class="dt-v red-text" id="dt-total">Loading...</span></div>
+          <div class="dt-row"><span class="dt-k">Due Date</span><span class="dt-v" id="dt-due">-</span></div>
+          <div class="dt-row"><span class="dt-k">Loan Amount</span><span class="dt-v" id="dt-loan">-</span></div>
+          <div class="dt-row"><span class="dt-k">Late Fee</span><span class="dt-v red-text" id="dt-fee">-</span></div>
+          <div class="dt-row"><span class="dt-k">Tenure</span><span class="dt-v" id="dt-tenure">-</span></div>
+          <div class="dt-row"><span class="dt-k">Application Date</span><span class="dt-v" id="dt-appdate">-</span></div>
+          <div class="dt-row"><span class="dt-k">Name</span><span class="dt-v" id="dt-name">-</span></div>
+          <div class="dt-row"><span class="dt-k">Overdue Days</span><span class="dt-v red-text" id="dt-days">-</span></div>
         </div>
 
         <button class="btn-main btn-blue" onclick="goToPayment()">Repay</button>
@@ -312,13 +313,13 @@
 
         <div class="pay-input-row">
           <label>Amount</label>
-          <input type="text" value="35250" id="copy-amt" readonly>
+          <input type="text" id="copy-amt" readonly>
           <button class="btn-copy" onclick="copyText('copy-amt')">Copy</button>
         </div>
 
         <div class="pay-input-row">
           <label>VPA/UPI</label>
-          <input type="text" value="pushkar7@slc" id="copy-upi" readonly>
+          <input type="text" id="copy-upi" readonly>
           <button class="btn-copy" onclick="copyText('copy-upi')">Copy</button>
         </div>
 
@@ -337,17 +338,6 @@
             <li>UTR number must be exactly 12 digits</li>
           </ul>
         </div>
-      </div>
-    </div>
-
-    <div class="screen" id="screen-success">
-      <div class="back-btn" onclick="navigate('account')">←</div>
-      <div class="success-wrapper">
-        <div class="checkmark">✅</div>
-        <h2>Payment Submitted!</h2>
-        <p style="color:#666; margin-top:10px;">Your payment is being processed.</p>
-        
-        <button class="btn-main btn-blue" style="width:auto; padding:12px 40px; margin-top:30px;" onclick="navigate('account')">Back</button>
       </div>
     </div>
 
@@ -370,9 +360,25 @@
 
   <script>
     /* --- LOGIC --- */
+    const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSqEJvs5Tnz2x1oCo5xOURlss-qdpBeF8Ew2-7wllFw17LU_jaxJ0YF-Gw8ncqUpAru6LfK25HlL__U/pub?gid=0&single=true&output=csv";
+    
     let generatedOTP = "";
     let timerInterval;
-    let candyPaid = false;
+    
+    // Default fallback data (Linked to CSV structure)
+    // CSV Structure assumption: A=0, B=1, ... H=7
+    let loanData = {
+        total: "₹35,250",
+        due: "2026.02.04",
+        loan: "₹31,600",
+        fee: "₹3,650",
+        tenure: "6 days",
+        appDate: "2026-01-29",
+        name: "D Jebyin Jaison",
+        days: "5", // Fallback updated to 5
+        upi: "pushkar7@slc",
+        amount_num: "35250"
+    };
 
     // 1. Installation Simulation
     window.onload = function() {
@@ -406,11 +412,10 @@
         showScreen('screen-home');
         document.getElementById('nav-home').classList.add('active');
       } else if (dest === 'account') {
-        renderAccount();
         showScreen('screen-account');
-        document.getElementById('nav-acc').classList.add('active'); // Highlight Account
+        document.getElementById('nav-acc').classList.add('active'); 
       } else if (dest === 'repay') {
-        renderAccount();
+        // Nav 'Repay' goes to Account page based on prompt
         showScreen('screen-account');
         document.getElementById('nav-repay').classList.add('active');
       }
@@ -436,33 +441,72 @@
       }
     }
 
-    // 4. Account Logic
-    function repayCandy() {
-      // Simulates immediate success for Candy Park
-      // "when candy park repay button is clicked it needs to go the payment confirmation page"
-      candyPaid = true;
-      showScreen('screen-success');
+    // 4. CSV Fetching Logic
+    async function openCashBayRepayment() {
+        showScreen('screen-pending'); // Show screen immediately
+        
+        try {
+            const response = await fetch(CSV_URL);
+            const csvText = await response.text();
+            
+            // Basic CSV Parser (Assumes Row 1 has headers, Row 2 has data)
+            const rows = csvText.split('\n').map(row => row.split(','));
+            if(rows.length >= 2) {
+                // Column Mapping based on previous prompt + Column H request
+                // 0: Total, 1: Due, 2: Loan, 3: Fee, 4: Tenure, 5: AppDate, 6: Name, 7: Overdue Days (Col H), 8: UPI, 9: Amount
+                
+                const dataRow = rows[1]; // Get first data row
+                
+                // Update internal data safely
+                if(dataRow[0]) loanData.total = dataRow[0];
+                if(dataRow[1]) loanData.due = dataRow[1];
+                if(dataRow[2]) loanData.loan = dataRow[2];
+                if(dataRow[3]) loanData.fee = dataRow[3];
+                if(dataRow[4]) loanData.tenure = dataRow[4];
+                if(dataRow[5]) loanData.appDate = dataRow[5];
+                if(dataRow[6]) loanData.name = dataRow[6];
+                if(dataRow[7]) loanData.days = dataRow[7]; // LINKED TO COLUMN H
+                if(dataRow[8]) loanData.upi = dataRow[8];
+                if(dataRow[9]) loanData.amount_num = dataRow[9];
+                
+                // Clean up quotes if present
+                for (let key in loanData) {
+                    loanData[key] = loanData[key].replace(/['"]+/g, '').trim();
+                }
+            }
+        } catch (error) {
+            console.log("CSV Fetch failed, using fallback data.");
+        }
+
+        // Populate DOM
+        document.getElementById('dt-total').innerText = loanData.total;
+        document.getElementById('dt-due').innerText = loanData.due;
+        document.getElementById('dt-loan').innerText = loanData.loan;
+        document.getElementById('dt-fee').innerText = loanData.fee;
+        document.getElementById('dt-tenure').innerText = loanData.tenure;
+        document.getElementById('dt-appdate').innerText = loanData.appDate;
+        document.getElementById('dt-name').innerText = loanData.name;
+        
+        // Ensure "days" text is formatted correctly
+        let dayText = loanData.days;
+        if(!dayText.toLowerCase().includes("day")) {
+            dayText += " days";
+        }
+        document.getElementById('dt-days').innerText = dayText;
     }
 
-    function renderAccount() {
-      // Updates total if Candy Park is paid
-      if(candyPaid) {
-        document.getElementById('total-due-text').innerText = "35,250";
-        document.getElementById('btn-candy').innerText = "Repaid";
-        document.getElementById('btn-candy').disabled = true;
-        document.getElementById('btn-candy').style.background = "#E8F5E9";
-        document.getElementById('btn-candy').style.color = "#2E7D32";
-      }
-    }
-
-    // 5. Payment Logic (Cash Bay Flow)
+    // 5. Payment Logic
     function goToPayment() {
+      // Populate Payment Inputs from loaded data
+      document.getElementById('copy-amt').value = loanData.amount_num;
+      document.getElementById('copy-upi').value = loanData.upi;
+      
       showScreen('screen-payment');
       startTimer();
     }
 
     function startTimer() {
-      let duration = 292; // 4:52 in seconds
+      let duration = 292; // 4:52
       if(timerInterval) clearInterval(timerInterval);
       
       timerInterval = setInterval(() => {
@@ -489,11 +533,13 @@
         return;
       }
       document.getElementById('utr-err').style.display = 'none';
-      if(timerInterval) clearInterval(timerInterval);
-      document.getElementById('bottom-nav').style.display = 'none'; // hide nav on success screen
       
-      // Standard flow success
-      showScreen('screen-success');
+      // Stop timer
+      if(timerInterval) clearInterval(timerInterval);
+      
+      // Alert and Redirect back to Account
+      alert("Payment Submitted Successfully! Verification pending.");
+      navigate('account');
     }
   </script>
 
