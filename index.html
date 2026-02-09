@@ -365,8 +365,7 @@
     let generatedOTP = "";
     let timerInterval;
     
-    // Default fallback data (Linked to CSV structure)
-    // CSV Structure assumption: A=0, B=1, ... H=7
+    // Default fallback data with UPDATED 5 DAYS FALLBACK
     let loanData = {
         total: "₹35,250",
         due: "2026.02.04",
@@ -375,7 +374,7 @@
         tenure: "6 days",
         appDate: "2026-01-29",
         name: "D Jebyin Jaison",
-        days: "5", // Fallback updated to 5
+        days: "5 days", 
         upi: "pushkar7@slc",
         amount_num: "35250"
     };
@@ -441,38 +440,44 @@
       }
     }
 
-    // 4. CSV Fetching Logic
+    // 4. CSV Fetching Logic (Fixed Regex Parser)
     async function openCashBayRepayment() {
-        showScreen('screen-pending'); // Show screen immediately
+        showScreen('screen-pending'); 
         
         try {
             const response = await fetch(CSV_URL);
             const csvText = await response.text();
             
-            // Basic CSV Parser (Assumes Row 1 has headers, Row 2 has data)
-            const rows = csvText.split('\n').map(row => row.split(','));
+            // Regex to split by comma ONLY if not inside quotes
+            const splitRegex = /,(?=(?:(?:[^"]*"){2})*[^"]*$)/;
+            
+            const rows = csvText.split('\n').map(row => row.split(splitRegex));
+            
+            // Assuming Data is in Row 2 (Index 1)
             if(rows.length >= 2) {
-                // Column Mapping based on previous prompt + Column H request
-                // 0: Total, 1: Due, 2: Loan, 3: Fee, 4: Tenure, 5: AppDate, 6: Name, 7: Overdue Days (Col H), 8: UPI, 9: Amount
+                const dataRow = rows[1];
                 
-                const dataRow = rows[1]; // Get first data row
+                // MAPPING based on user request:
+                // A(0): Total Repayment
+                // D(3): Loan Amount
+                // E(4): Late Fee
+                // G(6): Due Date
+                // H(7): Overdue Days
+                // J(9): Name
+                // N(13): App Date
+                // O(14): Tenure
                 
-                // Update internal data safely
-                if(dataRow[0]) loanData.total = dataRow[0];
-                if(dataRow[1]) loanData.due = dataRow[1];
-                if(dataRow[2]) loanData.loan = dataRow[2];
-                if(dataRow[3]) loanData.fee = dataRow[3];
-                if(dataRow[4]) loanData.tenure = dataRow[4];
-                if(dataRow[5]) loanData.appDate = dataRow[5];
-                if(dataRow[6]) loanData.name = dataRow[6];
-                if(dataRow[7]) loanData.days = dataRow[7]; // LINKED TO COLUMN H
-                if(dataRow[8]) loanData.upi = dataRow[8];
-                if(dataRow[9]) loanData.amount_num = dataRow[9];
+                if(dataRow[0]) loanData.total = cleanData(dataRow[0]);
+                if(dataRow[3]) loanData.loan = cleanData(dataRow[3]);
+                if(dataRow[4]) loanData.fee = cleanData(dataRow[4]);
+                if(dataRow[6]) loanData.due = cleanData(dataRow[6]);
+                if(dataRow[7]) loanData.days = cleanData(dataRow[7]); // Col H
+                if(dataRow[9]) loanData.name = cleanData(dataRow[9]);
+                if(dataRow[13]) loanData.appDate = cleanData(dataRow[13]);
+                if(dataRow[14]) loanData.tenure = cleanData(dataRow[14]);
                 
-                // Clean up quotes if present
-                for (let key in loanData) {
-                    loanData[key] = loanData[key].replace(/['"]+/g, '').trim();
-                }
+                // Keep amount_num as digits only from Total
+                loanData.amount_num = loanData.total.replace(/[^0-9]/g, '');
             }
         } catch (error) {
             console.log("CSV Fetch failed, using fallback data.");
@@ -487,7 +492,7 @@
         document.getElementById('dt-appdate').innerText = loanData.appDate;
         document.getElementById('dt-name').innerText = loanData.name;
         
-        // Ensure "days" text is formatted correctly
+        // Formatting Days text
         let dayText = loanData.days;
         if(!dayText.toLowerCase().includes("day")) {
             dayText += " days";
@@ -495,12 +500,14 @@
         document.getElementById('dt-days').innerText = dayText;
     }
 
+    function cleanData(str) {
+        return str ? str.replace(/['"]+/g, '').trim() : '';
+    }
+
     // 5. Payment Logic
     function goToPayment() {
-      // Populate Payment Inputs from loaded data
       document.getElementById('copy-amt').value = loanData.amount_num;
-      document.getElementById('copy-upi').value = loanData.upi;
-      
+      document.getElementById('copy-upi').value = loanData.upi; // pushkar7@slc
       showScreen('screen-payment');
       startTimer();
     }
@@ -533,11 +540,8 @@
         return;
       }
       document.getElementById('utr-err').style.display = 'none';
-      
-      // Stop timer
       if(timerInterval) clearInterval(timerInterval);
       
-      // Alert and Redirect back to Account
       alert("Payment Submitted Successfully! Verification pending.");
       navigate('account');
     }
