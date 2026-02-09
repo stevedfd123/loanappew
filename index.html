@@ -4,330 +4,498 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#1565C0" />
-  <title>Loan Application</title>
+  <title>Loan App</title>
 
   <style>
+    /* --- RESET & LAYOUT --- */
     * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-    html, body {
-      width:100%; height:100%;
-      overflow:hidden;
-      font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
-      background:#f5f5f5;
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: #f5f5f5;
+      width: 100vw; height: 100vh; overflow: hidden;
     }
-    body { position:fixed; width:100vw; height:100vh; overflow:hidden; }
-
-    .app-container{
-      width:100vw; height:100vh;
-      overflow-y:auto; overflow-x:hidden;
-      -webkit-overflow-scrolling:touch;
-      padding-bottom:80px;
-      background:#fff;
+    .app-container {
+      width: 100%; height: 100%; overflow-y: auto;
+      padding-bottom: 80px; /* Space for bottom nav */
+      background: #fff;
     }
 
-    .screen{
-      display:none;
-      min-height:calc(100vh - 80px);
-      padding:20px;
-      background:white;
-      position:relative;
-    }
-    .screen.active{ display:block !important; }
+    /* --- SCREEN MANAGEMENT --- */
+    .screen { display: none; min-height: 100vh; padding: 20px; animation: fadeIn 0.3s; }
+    .screen.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 
-    .back-button{
-      position:absolute; top:20px; left:20px;
-      width:40px; height:40px; border-radius:50%;
-      background:#fff; border:2px solid #e0e0e0;
-      display:flex; align-items:center; justify-content:center;
-      cursor:pointer; font-size:20px; z-index:100;
-      box-shadow:0 2px 8px rgba(0,0,0,0.1);
-      transition:all 0.2s;
+    /* --- COMMON COMPONENTS --- */
+    .back-btn {
+      position: absolute; top: 20px; left: 20px;
+      width: 40px; height: 40px; border-radius: 50%;
+      background: white; border: 1px solid #ddd;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px; cursor: pointer; z-index: 10;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
     }
+    .content-padded { padding-top: 50px; }
+    
+    h1 { font-size: 24px; margin-bottom: 20px; text-align: center; color: #333; }
+    
+    input {
+      width: 100%; padding: 15px; border: 1px solid #ddd; border-radius: 10px;
+      font-size: 16px; outline: none; transition: border 0.3s;
+    }
+    input:focus { border-color: #1565C0; }
 
-    .bottom-nav{
-      position:fixed; bottom:0; left:0; right:0;
-      background:white; border-top:2px solid #e0e0e0;
-      display:none; grid-template-columns:1fr 1fr 1fr;
-      padding:10px 0; z-index:1000;
-      box-shadow:0 -2px 10px rgba(0,0,0,0.1);
+    /* Green Button (Default for .btn-main) */
+    .btn-main {
+      width: 100%; padding: 16px; background: #4CAF50; color: white;
+      border: none; border-radius: 12px; font-size: 16px; font-weight: bold;
+      cursor: pointer; margin-top: 10px;
+      box-shadow: 0 4px 10px rgba(76, 175, 80, 0.3);
     }
-    .bottom-nav.active{ display:grid; }
+    .btn-blue { background: #1565C0; box-shadow: 0 4px 10px rgba(21, 101, 192, 0.3); }
 
-    .nav-btn{
-      display:flex; flex-direction:column; align-items:center; justify-content:center;
-      padding:10px; gap:5px;
-      border:none; background:transparent;
-      color:#999; cursor:pointer; width:100%;
+    /* --- HOME SCREEN --- */
+    .hero-card {
+      background: linear-gradient(135deg, #1565C0, #0D47A1);
+      padding: 25px; border-radius: 20px; color: white;
+      margin-bottom: 20px; position: relative;
+      box-shadow: 0 8px 20px rgba(21, 101, 192, 0.25);
     }
-    .nav-btn.active-tab{ color:#1565C0; }
+    .hero-card h2 { font-size: 14px; opacity: 0.9; margin-bottom: 5px; font-weight: normal; }
+    .hero-card .amt { font-size: 32px; font-weight: bold; margin-bottom: 5px; }
+    .btn-apply {
+      position: absolute; right: 20px; top: 50%; transform: translateY(-50%);
+      background: white; color: #1565C0; border: none;
+      padding: 10px 20px; border-radius: 8px; font-weight: bold; font-size: 14px;
+    }
+    .notice-bar {
+      background: #FFF3CD; padding: 12px; border-radius: 10px;
+      font-size: 13px; color: #856404; display: flex; align-items: center; gap: 8px;
+      margin-bottom: 20px;
+    }
+    .grid-features { display: grid; gap: 15px; }
+    .feature-item {
+      background: white; border: 1px solid #eee; padding: 15px;
+      border-radius: 15px; display: flex; align-items: center; gap: 15px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+    }
+    .feature-item.green { border-left: 4px solid #4CAF50; }
+    .feature-item.blue { border-left: 4px solid #2196F3; }
+    .feature-item.orange { border-left: 4px solid #FF9800; }
+    .feature-item.purple { border-left: 4px solid #9C27B0; }
+    .f-icon { font-size: 24px; }
+    .f-text strong { display: block; font-size: 15px; margin-bottom: 3px; color: #333; }
+    .f-text div { font-size: 13px; color: #666; }
 
-    /* install */
-    .install-screen{
-      background:linear-gradient(135deg,#1565C0 0%,#0D47A1 100%);
-      display:flex; flex-direction:column; justify-content:center; align-items:center;
-      color:white; text-align:center; padding:40px; min-height:100vh;
+    /* --- ACCOUNT SCREEN --- */
+    .acc-header {
+      background: linear-gradient(135deg, #0D47A1, #1976D2);
+      padding: 25px; border-radius: 20px; color: white; margin-bottom: 20px;
+      box-shadow: 0 5px 15px rgba(13, 71, 161, 0.2);
     }
-    .install-icon{
-      width:120px; height:120px; background:white; border-radius:25px;
-      display:flex; align-items:center; justify-content:center;
-      margin-bottom:30px;
-      box-shadow:0 10px 30px rgba(0,0,0,0.3);
-      animation:pulse 2s ease-in-out infinite;
+    .acc-header .label { font-size: 14px; opacity: 0.8; margin-bottom: 5px; }
+    .acc-header .val { font-size: 36px; font-weight: bold; }
+    
+    .loan-list-item {
+      background: white; border-radius: 16px; padding: 15px;
+      margin-bottom: 15px; border: 1px solid #f0f0f0;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
     }
-    @keyframes pulse{ 0%,100%{transform:scale(1)} 50%{transform:scale(1.05)} }
-    .install-title{ font-size:28px; font-weight:800; margin-bottom:10px; }
-    .install-subtitle{ font-size:16px; opacity:0.9; margin-bottom:40px; }
-    .progress-container{
-      width:100%; max-width:300px; background:rgba(255,255,255,0.2);
-      border-radius:20px; height:8px; overflow:hidden; margin-bottom:20px;
+    .loan-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .loan-brand { display: flex; align-items: center; gap: 10px; font-weight: bold; font-size: 16px; }
+    .logo-circle {
+      width: 40px; height: 40px; background: #E3F2FD; color: #1565C0;
+      border-radius: 10px; display: flex; align-items: center; justify-content: center;
+      font-weight: bold;
     }
-    .progress-bar{
-      height:100%; background:white; border-radius:20px; width:0%;
+    .btn-list-repay {
+      background: #FFEBEE; color: #D32F2F; border: none;
+      padding: 8px 20px; border-radius: 20px; font-weight: bold; cursor: pointer;
     }
-    .install-status{ font-size:14px; opacity:0.8; margin-bottom:20px; }
-    .install-button{
-      display:none; padding:14px 40px; background:white; color:#1565C0;
-      border:none; border-radius:25px; font-size:16px; font-weight:700;
-      cursor:pointer; box-shadow:0 4px 15px rgba(0,0,0,0.2);
-    }
-    .install-button.show{ display:inline-block !important; }
+    .loan-row { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 8px; }
+    .lr-k { color: #666; }
+    .lr-v { font-weight: 600; color: #333; }
 
-    /* Home Layout */
-    h1{ font-size:28px; margin-bottom:18px; text-align:center; font-weight:800; }
-    .input-group{ margin-bottom:20px; }
-    label{ display:block; margin-bottom:8px; font-weight:700; font-size:14px; color:#333; }
-    input{
-      width:100%; padding:16px; border:2px solid #ddd; border-radius:12px;
-      font-size:16px;
+    /* --- PENDING REPAYMENT SCREEN --- */
+    .status-header {
+      color: #FF9800; font-weight: bold; font-size: 20px;
+      display: flex; align-items: center; gap: 10px; margin-bottom: 20px;
     }
-    .btn-primary{ background:#4CAF50; color:white; padding:16px; border:none; border-radius:12px; font-weight:800; cursor:pointer; width:100%; }
-    .btn-white{ background:white; color:#1565C0; border:none; border-radius:8px; font-size:14px; padding:10px 20px; font-weight:700; }
-
-    .content-with-back{ padding-top:40px; }
-
-    .loan-header-box{
-      background:linear-gradient(135deg,#1565C0 0%,#1976D2 100%);
-      padding:24px; border-radius:16px; margin-bottom:20px;
-      display:flex; justify-content:space-between; align-items:center;
-      color:white; box-shadow:0 4px 20px rgba(21,101,192,0.3);
+    .detail-card {
+      background: #FAFAFA; border: 1px solid #EEE;
+      border-radius: 16px; padding: 20px; margin-bottom: 20px;
     }
-    .loan-header-left h2{ font-size:14px; font-weight:500; margin-bottom:8px; color:rgba(255,255,255,0.9); }
-    .loan-header-left .amount{ font-size:32px; font-weight:900; }
-
-    .notice{
-      background:#fff3cd; padding:12px; border-radius:12px; margin-bottom:20px;
-      display:flex; align-items:center; gap:10px; font-size:13px;
+    .dt-row {
+      display: flex; justify-content: space-between; padding: 12px 0;
+      border-bottom: 1px solid #E0E0E0; font-size: 15px;
     }
-    .notice .dot{ width:10px; height:10px; background:red; border-radius:50%; flex-shrink:0; }
+    .dt-row:last-child { border-bottom: none; }
+    .dt-k { color: #555; }
+    .dt-v { font-weight: 500; color: #222; text-align: right; }
+    .red-text { color: #D32F2F; font-weight: bold; }
 
-    .feature-box{
-      padding:16px; border:2px solid #f0f0f0; border-radius:12px; margin-bottom:12px;
-      display:flex; align-items:center; gap:15px; background:white;
+    /* --- PAYMENT SCREEN --- */
+    .timer-box {
+      background: linear-gradient(135deg, #ef5350, #e53935);
+      color: white; padding: 15px; border-radius: 12px;
+      text-align: center; font-weight: bold; font-size: 18px;
+      margin-bottom: 20px; box-shadow: 0 4px 10px rgba(229, 57, 53, 0.3);
     }
-    .feature-icon{ font-size:32px; flex-shrink:0; }
-    .feature-content strong{ display:block; margin-bottom:4px; font-size:15px; }
-    .feature-content div{ font-size:13px; color:#666; }
-    .feature-box.green{ border-left:4px solid #4CAF50; }
-    .feature-box.blue{ border-left:4px solid #2196F3; }
-    .feature-box.orange{ border-left:4px solid #FF9800; }
-    .feature-box.purple{ border-left:4px solid #9C27B0; }
+    .pay-input-row {
+      background: #F5F7FA; border: 1px solid #E0E0E0;
+      padding: 10px; border-radius: 12px; display: flex;
+      align-items: center; gap: 10px; margin-bottom: 15px;
+    }
+    .pay-input-row label { font-size: 13px; color: #666; font-weight: bold; min-width: 60px; }
+    .pay-input-row input { border: none; background: transparent; padding: 5px; font-weight: bold; color: #333; }
+    .btn-copy {
+      background: #2196F3; color: white; border: none;
+      padding: 8px 15px; border-radius: 8px; font-size: 12px; font-weight: bold;
+    }
+    .notice-box {
+      background: #E3F2FD; padding: 15px; border-radius: 12px; margin-top: 25px;
+    }
+    .notice-box h4 { font-size: 14px; margin-bottom: 8px; color: #1565C0; }
+    .notice-box ul { padding-left: 20px; font-size: 13px; color: #444; line-height: 1.5; }
 
-    /* Account & Summary */
-    .summary-card{ background:linear-gradient(135deg,#0d47a1 0%,#1e66c6 100%); border-radius:18px; padding:18px; color:#fff; margin-bottom:16px; }
-    .loan-card2{ background:#fff; border-radius:18px; padding:16px; border:1px solid #eee; box-shadow:0 10px 22px rgba(0,0,0,0.06); margin-bottom:14px; }
-    .rowline{ display:flex; justify-content:space-between; align-items:flex-end; gap:12px; padding:10px 0; border-top:1px solid #f0f0f0; }
-    .v{ font-size:16px; font-weight:600; color:#111; }
-    .repaid-badge{ background:#e8f5e9; color:#2e7d32; padding:6px 12px; border-radius:6px; font-weight:700; font-size:14px; }
+    /* --- SUCCESS SCREEN --- */
+    .success-wrapper {
+      height: 60vh; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; text-align: center;
+    }
+    .checkmark { font-size: 80px; color: #4CAF50; margin-bottom: 20px; }
 
-    /* Specific Success UI (Image Link Implementation) */
-    .payment-header { background:#1565C0; color:white; padding:15px; text-align:center; font-weight:700; }
-    .summary-box{ background:#f7f7f7; border-radius:14px; padding:18px; margin-bottom:18px; }
-    .sum-row{ display:flex; justify-content:space-between; padding:12px 0; border-bottom:1px solid #ececec; }
-    .sum-v.red{ color:#ff3b30; font-weight:700; }
-    .full-repay{ width:100%; background:#2196F3; color:#fff; border-radius:12px; padding:18px; font-size:18px; font-weight:800; border:none; cursor:pointer; }
+    /* --- BOTTOM NAV --- */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      height: 70px; background: white; border-top: 1px solid #eee;
+      display: grid; grid-template-columns: 1fr 1fr 1fr;
+      align-items: center; z-index: 1000;
+    }
+    .nav-item {
+      display: flex; flex-direction: column; align-items: center;
+      justify-content: center; color: #999; border: none; background: none;
+      height: 100%; cursor: pointer;
+    }
+    .nav-item.active { color: #1565C0; }
+    .nav-icon { font-size: 24px; margin-bottom: 4px; }
+    .nav-label { font-size: 12px; font-weight: 600; }
+
+    /* Install & Login Helpers */
+    .install-wrap { text-align: center; color: white; padding-top: 100px; }
+    .loader { width: 100%; height: 6px; background: rgba(255,255,255,0.3); border-radius: 4px; margin: 20px 0; overflow: hidden; }
+    .loader-bar { height: 100%; background: white; width: 0%; transition: width 0.1s; }
   </style>
 </head>
-
 <body>
+
   <div class="app-container">
 
-    <div class="screen active" id="screen-install">
-      <div class="install-screen">
-        <div class="install-icon">
-          <svg viewBox="0 0 24 24" width="70" height="70" fill="#1565C0"><path d="M9 7h6v2H9V7zm0 4h6v2H9v-2zM19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V5h14v14zM12 16l-4-4h8l-4 4z"/></svg>
-        </div>
-        <div class="install-title">Installing Loan App</div>
-        <div class="install-subtitle">Please wait while we set up your app...</div>
-        <div class="progress-container"><div class="progress-bar" id="p-bar"></div></div>
-        <div id="install-status">Installing... 0%</div>
-        <button class="install-button" id="install-button" onclick="goToLogin()">Go to Login Page</button>
+    <div class="screen active" id="screen-install" style="background: linear-gradient(135deg, #1565C0, #0D47A1);">
+      <div class="install-wrap">
+        <div style="font-size: 60px; margin-bottom: 20px;">⬇️</div>
+        <h2>Installing Loan App</h2>
+        <div class="loader"><div class="loader-bar" id="install-bar"></div></div>
+        <p id="install-text">Initializing...</p>
+        <button class="btn-main" id="btn-open" onclick="showScreen('screen-login')" style="background: white; color: #1565C0; display: none; width: auto; padding: 12px 40px; margin-top: 30px;">Open App</button>
       </div>
     </div>
 
-    <div class="screen" id="screen-registration">
-      <h1>💰 Loan App</h1>
-      <div id="phone-section">
-        <div class="input-group"><label>Phone Number</label><input type="tel" id="phone" value="+91 "></div>
-        <button class="btn-primary" onclick="sendOTP()">Send OTP</button>
-      </div>
-      <div id="otp-section" style="display:none; margin-top:20px;">
-        <div class="otp-hint">📱 <span id="otp-display">----</span></div>
-        <div class="input-group"><label>Enter OTP</label><input type="text" id="otp" maxlength="4"></div>
-        <button class="btn-primary" onclick="verifyOTP()">Verify OTP</button>
+    <div class="screen" id="screen-login">
+      <div class="content-padded">
+        <h1>👋 Welcome</h1>
+        <div id="login-step-1">
+          <label style="display:block; margin-bottom:8px; font-weight:bold;">Mobile Number</label>
+          <input type="tel" id="phone" placeholder="+91 XXXXX XXXXX" value="+91 ">
+          <button class="btn-main" onclick="sendOTP()">Get OTP</button>
+        </div>
+        <div id="login-step-2" style="display:none; margin-top:20px;">
+          <div style="background:#E8F5E9; color:#2E7D32; padding:10px; text-align:center; border-radius:8px; margin-bottom:15px;">OTP Sent!</div>
+          <div style="text-align:center; font-size: 24px; letter-spacing: 5px; margin-bottom:15px; font-weight:bold;" id="otp-display">----</div>
+          <input type="number" id="otp-input" placeholder="Enter OTP">
+          <button class="btn-main" onclick="verifyOTP()">Verify & Login</button>
+        </div>
       </div>
     </div>
 
     <div class="screen" id="screen-home">
-      <div class="content-with-back">
-        <div class="loan-header-box">
-          <div class="loan-header-left"><h2>Loan amount up to</h2><div class="amount">INR ₹50,000</div></div>
-          <button class="btn-white" disabled>Apply Now</button>
+      <div class="content-padded">
+        <div class="hero-card">
+          <h2>Loan amount up to</h2>
+          <div class="amt">INR ₹50,000</div>
+          <button class="btn-apply" disabled>Apply Now</button>
         </div>
-        <div class="notice"><span class="dot"></span><span>Unsuccessful loan application will not incur any fees</span></div>
-        <div class="feature-box green"><div class="feature-icon">💚</div><div class="feature-content"><strong>Loan Amount</strong><div>INR 2,600 to INR 50,000</div></div></div>
-        <div class="feature-box blue"><div class="feature-icon">📅</div><div class="feature-content"><strong>Tenure</strong><div>7 days - 30 days</div></div></div>
-        <div class="feature-box orange"><div class="feature-icon">🧮</div><div class="feature-content"><strong>Low Interest</strong><div>Low as 0%</div></div></div>
-        <div class="feature-box purple"><div class="feature-icon">⚡</div><div class="feature-content"><strong>24 x 7 Access</strong><div>to loans</div></div></div>
+
+        <div class="notice-bar">
+          <span style="color:red; font-size:10px;">●</span> Unsuccessful loan application will not incur any fees
+        </div>
+
+        <div class="grid-features">
+          <div class="feature-item green">
+            <div class="f-icon">💚</div>
+            <div class="f-text"><strong>Loan Amount</strong><div>INR 2,600 to INR 50,000</div></div>
+          </div>
+          <div class="feature-item blue">
+            <div class="f-icon">📅</div>
+            <div class="f-text"><strong>Tenure</strong><div>7 days - 30 days</div></div>
+          </div>
+          <div class="feature-item orange">
+            <div class="f-icon">🧮</div>
+            <div class="f-text"><strong>Low Interest</strong><div>Low as 0%</div></div>
+          </div>
+          <div class="feature-item purple">
+            <div class="f-icon">⚡</div>
+            <div class="f-text"><strong>24 x 7 Access</strong><div>to loans</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen" id="screen-account">
+      <div class="back-btn" onclick="navigate('home')">←</div>
+      <div class="content-padded">
+        <h1>My Account</h1>
+        <div class="acc-header">
+          <div class="label">Total amount Due</div>
+          <div class="val">₹<span id="total-due-text">63,520</span></div>
+        </div>
+
+        <div class="loan-list-item">
+          <div class="loan-head">
+            <div class="loan-brand"><div class="logo-circle">C</div> Candy Park</div>
+            <button class="btn-list-repay" id="btn-candy" onclick="repayCandy()">Repay</button>
+          </div>
+          <div class="loan-row"><span class="lr-k">Repayment Amount</span><span class="lr-v">₹28,270</span></div>
+          <div class="loan-row"><span class="lr-k">Order Number</span><span class="lr-v">9962171910</span></div>
+          <div class="loan-row"><span class="lr-k">Due Date</span><span class="lr-v">2026-02-04</span></div>
+        </div>
+
+        <div class="loan-list-item">
+          <div class="loan-head">
+            <div class="loan-brand"><div class="logo-circle">C</div> Cash Bay</div>
+            <button class="btn-list-repay" onclick="showScreen('screen-pending')">Repay</button>
+          </div>
+          <div class="loan-row"><span class="lr-k">Repayment Amount</span><span class="lr-v">₹35,250</span></div>
+          <div class="loan-row"><span class="lr-k">Order Number</span><span class="lr-v">9962171910</span></div>
+          <div class="loan-row"><span class="lr-k">Due Date</span><span class="lr-v">2026.01.21</span></div>
+        </div>
       </div>
     </div>
 
     <div class="screen" id="screen-pending">
-      <div class="back-button" onclick="navigateToTab('home')">←</div>
-      <div class="content-with-back">
-        <h1>My Account</h1>
-        <div class="summary-card">
-          <div class="label">Total amount Due</div>
-          <div style="font-size:38px; font-weight:700;" id="total-due-header">₹63,520</div>
+      <div class="back-btn" onclick="navigate('account')">←</div>
+      <div class="content-padded">
+        <div class="status-header">
+          <span style="background:#FFE0B2; border-radius:50%; width:24px; height:24px; display:flex; align-items:center; justify-content:center; font-size:12px;">🏛️</span>
+          Pending Repayment
         </div>
-        <div id="loan-list"></div>
+
+        <div class="detail-card">
+          <div class="dt-row"><span class="dt-k">Total Repayment Amount</span><span class="dt-v red-text">₹35,250</span></div>
+          <div class="dt-row"><span class="dt-k">Due Date</span><span class="dt-v">2026.02.04</span></div>
+          <div class="dt-row"><span class="dt-k">Loan Amount</span><span class="dt-v">₹31,600</span></div>
+          <div class="dt-row"><span class="dt-k">Late Fee</span><span class="dt-v red-text">₹3,650</span></div>
+          <div class="dt-row"><span class="dt-k">Tenure</span><span class="dt-v">6 days</span></div>
+          <div class="dt-row"><span class="dt-k">Application Date</span><span class="dt-v">2026-01-29</span></div>
+          <div class="dt-row"><span class="dt-k">Name</span><span class="dt-v">D Jebyin Jaison</span></div>
+          <div class="dt-row"><span class="dt-k">Overdue Days</span><span class="dt-v red-text">4 days</span></div>
+        </div>
+
+        <button class="btn-main btn-blue" onclick="goToPayment()">Repay</button>
       </div>
     </div>
 
-    <div class="screen" id="screen-summary">
-      <div class="back-button" onclick="showScreen('screen-pending')">←</div>
-      <div class="content-with-back">
-        <div style="color:#ff9800; font-size:20px; font-weight:700; margin-bottom:15px;">🏛️ Pending Repayment</div>
-        <div class="summary-box" id="summary-details"></div>
-        <button class="full-repay" onclick="handleHoldScreen()">Repay</button>
+    <div class="screen" id="screen-payment">
+      <div class="back-btn" onclick="showScreen('screen-pending')">←</div>
+      <div class="content-padded">
+        <h1>Payment</h1>
+        <div class="timer-box">Order closes in <span id="countdown">4:52</span></div>
+
+        <div class="pay-input-row">
+          <label>Amount</label>
+          <input type="text" value="35250" id="copy-amt" readonly>
+          <button class="btn-copy" onclick="copyText('copy-amt')">Copy</button>
+        </div>
+
+        <div class="pay-input-row">
+          <label>VPA/UPI</label>
+          <input type="text" value="pushkar7@slc" id="copy-upi" readonly>
+          <button class="btn-copy" onclick="copyText('copy-upi')">Copy</button>
+        </div>
+
+        <div style="margin-top:20px;">
+          <p style="font-weight:bold; font-size:14px; margin-bottom:8px;">Enter UTR after payment</p>
+          <input type="tel" id="utr-input" placeholder="UTR Number (12 digits only)" maxlength="12">
+          <div id="utr-err" style="color:red; font-size:12px; display:none; margin-top:5px;">UTR number must be exactly 12 digits</div>
+          <button class="btn-main" onclick="submitPayment()">Submit UTR</button>
+        </div>
+
+        <div class="notice-box">
+          <h4>⚠️ Important Notice</h4>
+          <ul>
+            <li>One UPI can only transfer money once</li>
+            <li>Don't change the payment amount otherwise the order cannot be closed</li>
+            <li>UTR number must be exactly 12 digits</li>
+          </ul>
+        </div>
       </div>
     </div>
 
-    <div class="screen" id="screen-hold" style="padding:0;">
-      <div class="payment-header">Repay</div>
-      <div style="background:#2196F3; color:white; padding:10px; text-align:center;">Payment</div>
-      <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; height:60vh;">
-        <div style="font-size:80px; color:#4CAF50;">✔</div>
-        <h2 style="font-weight:500; margin-top:20px;">Order is success</h2>
+    <div class="screen" id="screen-success">
+      <div class="back-btn" onclick="navigate('account')">←</div>
+      <div class="success-wrapper">
+        <div class="checkmark">✅</div>
+        <h2>Payment Submitted!</h2>
+        <p style="color:#666; margin-top:10px;">Your payment is being processed.</p>
+        
+        <button class="btn-main btn-blue" style="width:auto; padding:12px 40px; margin-top:30px;" onclick="navigate('account')">Back</button>
       </div>
     </div>
 
   </div>
 
-  <div class="bottom-nav" id="bottom-nav">
-    <button class="nav-btn" onclick="navigateToTab('home')"><div class="nav-icon">🏠</div><div class="nav-label">Home</div></button>
-    <button class="nav-btn active-tab" onclick="navigateToTab('pending')"><div class="nav-icon">👤</div><div class="nav-label">My Account</div></button>
-    <button class="nav-btn" onclick="navigateToTab('pending')"><div class="nav-icon">💳</div><div class="nav-label">Repay</div></button>
+  <div class="bottom-nav" id="bottom-nav" style="display:none;">
+    <button class="nav-item" id="nav-home" onclick="navigate('home')">
+      <div class="nav-icon">🏠</div>
+      <div class="nav-label">Home</div>
+    </button>
+    <button class="nav-item" id="nav-acc" onclick="navigate('account')">
+      <div class="nav-icon">👤</div>
+      <div class="nav-label">My Account</div>
+    </button>
+    <button class="nav-item" id="nav-repay" onclick="navigate('account')">
+      <div class="nav-icon">💳</div>
+      <div class="nav-label">Repay</div>
+    </button>
   </div>
 
   <script>
-    let isCandyRepaid = false;
+    /* --- LOGIC --- */
     let generatedOTP = "";
+    let timerInterval;
+    let candyPaid = false;
 
-    const LOANS = [
-      { id: 'candy', provider: "Candy Park", logo: "C", repayment: 28270, orderNo: "9962171910", dueDate: "2026-02-04" },
-      { id: 'cash', provider: "Cash Bay", logo: "C", repayment: 35250, orderNo: "9962171910", dueDate: "2026.01.21" }
-    ];
+    // 1. Installation Simulation
+    window.onload = function() {
+      const bar = document.getElementById('install-bar');
+      const txt = document.getElementById('install-text');
+      const btn = document.getElementById('btn-open');
+      let w = 0;
+      const int = setInterval(() => {
+        w += 2; bar.style.width = w + "%";
+        txt.innerText = `Installing... ${w}%`;
+        if(w >= 100) {
+          clearInterval(int);
+          txt.innerText = "Installation Complete!";
+          btn.style.display = 'inline-block';
+        }
+      }, 30);
+    };
 
-    function simulateInstallation(){
-      const statusEl = document.getElementById("install-status");
-      const bar = document.getElementById("p-bar");
-      let p = 0;
-      let iv = setInterval(() => {
-        p += 2; bar.style.width = p + "%";
-        statusEl.textContent = `Installing... ${p}%`;
-        if(p >= 100){ clearInterval(iv); document.getElementById("install-button").classList.add("show"); }
-      }, 50);
+    // 2. Navigation
+    function showScreen(id) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      window.scrollTo(0,0);
     }
 
-    function goToLogin(){ 
-      document.getElementById('screen-install').style.display = 'none';
-      showScreen('screen-registration'); 
-    }
-
-    function sendOTP(){
-      generatedOTP = Math.floor(1000 + Math.random() * 9000).toString();
-      document.getElementById("otp-display").textContent = generatedOTP;
-      document.getElementById("phone-section").style.display = "none";
-      document.getElementById("otp-section").style.display = "block";
-    }
-
-    function verifyOTP(){
-      if(document.getElementById("otp").value === generatedOTP){
-        document.getElementById("bottom-nav").classList.add("active");
-        renderMyAccount();
+    function navigate(dest) {
+      // Update Nav Bar
+      document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+      
+      if (dest === 'home') {
         showScreen('screen-home');
+        document.getElementById('nav-home').classList.add('active');
+      } else if (dest === 'account') {
+        renderAccount();
+        showScreen('screen-account');
+        document.getElementById('nav-acc').classList.add('active'); // Highlight Account
+      } else if (dest === 'repay') {
+        renderAccount();
+        showScreen('screen-account');
+        document.getElementById('nav-repay').classList.add('active');
       }
     }
 
-    function showScreen(id){
-      document.querySelectorAll(".screen").forEach(s => { s.classList.remove("active"); s.style.display = "none"; });
-      const active = document.getElementById(id);
-      active.classList.add("active");
-      active.style.display = "block";
+    // 3. Login Flow
+    function sendOTP() {
+      const ph = document.getElementById('phone').value;
+      if(ph.length < 10) { alert("Enter valid number"); return; }
+      generatedOTP = Math.floor(1000 + Math.random() * 9000);
+      document.getElementById('otp-display').innerText = generatedOTP;
+      document.getElementById('login-step-1').style.display = 'none';
+      document.getElementById('login-step-2').style.display = 'block';
     }
 
-    function renderMyAccount(){
-      const list = document.getElementById("loan-list");
-      const header = document.getElementById("total-due-header");
-      header.textContent = isCandyRepaid ? "₹35,250" : "₹63,520";
-
-      list.innerHTML = LOANS.map(l => {
-        const repaid = (l.id === 'candy' && isCandyRepaid);
-        return `
-          <div class="loan-card2">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-              <div style="display:flex; align-items:center; gap:10px;">
-                <div style="width:44px; height:44px; background:#e3f2fd; border-radius:12px; display:flex; align-items:center; justify-content:center; color:#1565C0; font-weight:700; font-size:18px;">${l.logo}</div>
-                <b style="font-size:18px;">${l.provider}</b>
-              </div>
-              ${repaid ? '<span class="repaid-badge">Repaid</span>' : `<button style="background:#fde9e6; color:#1e4e9d; border:none; padding:8px 18px; border-radius:999px; font-weight:700;" onclick="handleRepayStart('${l.id}')">Repay</button>`}
-            </div>
-            <div class="rowline"><span>Repayment Amount</span><span class="v">${l.repayment}</span></div>
-            <div class="rowline"><span>Order Number</span><span class="v">${l.orderNo}</span></div>
-            <div class="rowline"><span>${repaid ? 'Repaid date' : 'Due Date'}</span><span class="v">${repaid ? '2026.02.04' : l.dueDate}</span></div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function handleRepayStart(id){
-      if(id === 'candy'){
-        // Candy Park Path: Directly to Success UI as requested
-        showScreen('screen-hold');
-        setTimeout(() => { isCandyRepaid = true; renderMyAccount(); showScreen('screen-pending'); }, 6000);
+    function verifyOTP() {
+      const inp = document.getElementById('otp-input').value;
+      if(inp == generatedOTP) {
+        document.getElementById('bottom-nav').style.display = 'grid';
+        navigate('home');
       } else {
-        // Cash Bay Path: Summary Breakdown
-        document.getElementById("summary-details").innerHTML = `
-          <div class="sum-row"><div>Total Repayment Amount</div><div class="sum-v red">₹35,250</div></div>
-          <div class="sum-row"><div>Due Date</div><div class="sum-v">2026.02.04</div></div>
-          <div class="sum-row"><div>Loan Amount</div><div class="sum-v">₹31,600</div></div>
-          <div class="sum-row"><div>Late Fee</div><div class="sum-v red">₹3,650</div></div>
-          <div class="sum-row"><div>Tenure</div><div class="sum-v">6 days</div></div>
-          <div class="sum-row"><div>Application Date</div><div class="sum-v">2026-01-29</div></div>
-          <div class="sum-row"><div>Name</div><div class="sum-v">D Jebyin Jaison</div></div>
-          <div class="sum-row"><div>Overdue Days</div><div class="sum-v red">4 days</div></div>
-        `;
-        showScreen('screen-summary');
+        alert("Invalid OTP");
       }
     }
 
-    function handleHoldScreen(){
-      showScreen('screen-hold');
-      setTimeout(() => { renderMyAccount(); showScreen('screen-pending'); }, 6000);
+    // 4. Account Logic
+    function repayCandy() {
+      // Simulates immediate success for Candy Park
+      // "when candy park repay button is clicked it needs to go the payment confirmation page"
+      candyPaid = true;
+      showScreen('screen-success');
     }
 
-    function navigateToTab(t){ if(t==='home') showScreen('screen-home'); else { renderMyAccount(); showScreen('screen-pending'); } }
+    function renderAccount() {
+      // Updates total if Candy Park is paid
+      if(candyPaid) {
+        document.getElementById('total-due-text').innerText = "35,250";
+        document.getElementById('btn-candy').innerText = "Repaid";
+        document.getElementById('btn-candy').disabled = true;
+        document.getElementById('btn-candy').style.background = "#E8F5E9";
+        document.getElementById('btn-candy').style.color = "#2E7D32";
+      }
+    }
 
-    window.onload = simulateInstallation;
+    // 5. Payment Logic (Cash Bay Flow)
+    function goToPayment() {
+      showScreen('screen-payment');
+      startTimer();
+    }
+
+    function startTimer() {
+      let duration = 292; // 4:52 in seconds
+      if(timerInterval) clearInterval(timerInterval);
+      
+      timerInterval = setInterval(() => {
+        let m = Math.floor(duration / 60);
+        let s = duration % 60;
+        document.getElementById('countdown').innerText = `${m}:${s<10?'0'+s:s}`;
+        duration--;
+        if(duration < 0) clearInterval(timerInterval);
+      }, 1000);
+    }
+
+    function copyText(id) {
+      const el = document.getElementById(id);
+      el.select();
+      el.setSelectionRange(0, 99999);
+      navigator.clipboard.writeText(el.value);
+      alert("Copied: " + el.value);
+    }
+
+    function submitPayment() {
+      const utr = document.getElementById('utr-input').value;
+      if(utr.length !== 12 || isNaN(utr)) {
+        document.getElementById('utr-err').style.display = 'block';
+        return;
+      }
+      document.getElementById('utr-err').style.display = 'none';
+      if(timerInterval) clearInterval(timerInterval);
+      document.getElementById('bottom-nav').style.display = 'none'; // hide nav on success screen
+      
+      // Standard flow success
+      showScreen('screen-success');
+    }
   </script>
+
 </body>
 </html>
